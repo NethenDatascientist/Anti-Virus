@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MI Security Scanner — Cloud Virus, File &amp; URL Check</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, #020617 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 20px 16px 36px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 16px 20px; border-radius: 16px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); margin-bottom: 16px;
+    }
+    .hdr-title { display: flex; align-items: center; gap: 12px; }
+    .shield {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #059669, #0284c7);
+      display: flex; align-items: center; justify-content: center; color: #fff;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.35);
+    }
+    h1 { font-size: 1.18rem; font-weight: 800; color: #fff; }
+    .sub { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+    .pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.4); color: #6ee7b7;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .tabs { grid-template-columns: 1fr; } }
+    .tab-btn {
+      padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.7); color: #cbd5e1; font-weight: 700; font-size: 0.84rem;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .tab-btn:hover { border-color: #38bdf8; color: #fff; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #059669);
+      border-color: #38bdf8; color: #fff; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.3);
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
+    }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .dropzone {
+      border: 2px dashed rgba(56, 189, 248, 0.45); border-radius: 14px;
+      padding: 26px 18px; text-align: center; background: rgba(2, 132, 199, 0.06);
+      transition: all 0.16s ease; cursor: pointer;
+    }
+    .dropzone.drag { background: rgba(16, 185, 129, 0.14); border-color: #34d399; }
+    .dropzone h2 { font-size: 0.98rem; color: #fff; margin-bottom: 6px; }
+    .dropzone p { font-size: 0.78rem; color: #94a3b8; margin-bottom: 14px; line-height: 1.45; }
+    .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .btn {
+      padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #1e293b; color: #f8fafc; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #059669, #047857); border-color: #34d399; color: #fff;
+    }
+    .btn.blue {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #60a5fa; color: #fff;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .url-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .url-input {
+      flex: 1 1 260px; padding: 10px 14px; border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35); background: #020617; color: #f8fafc;
+      font-size: 0.86rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .cmd-box {
+      background: #020617; border: 1px solid #334155; border-radius: 12px;
+      padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.80rem; color: #34d399; overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+      margin: 10px 0 12px;
+    }
+    .note-box {
+      background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 10px; padding: 11px 13px; font-size: 0.78rem; color: #fde68a; line-height: 1.48;
+      margin-bottom: 12px;
+    }
+    .term-wrap {
+      background: #020617; border: 1px solid #334155; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+    .term-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; background: #0f172a; border-bottom: 1px solid #1e293b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.74rem; color: #94a3b8;
+    }
+    .dots { display: flex; gap: 6px; align-items: center; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    #terminal-log {
+      height: 290px; overflow-y: auto; padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem; line-height: 1.55; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
+    }
+    .l-cmd { color: #38bdf8; font-weight: 700; }
+    .l-ok { color: #34d399; font-weight: 700; }
+    .l-warn { color: #fbbf24; font-weight: 700; }
+    .l-bad { color: #f87171; font-weight: 700; }
+    .l-dim { color: #64748b; }
+    .results-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .res-item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 10px; background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2); font-size: 0.78rem;
+    }
+    .badge {
+      padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 0.70rem; white-space: nowrap;
+    }
+    .b-clean { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid #10b981; }
+    .b-warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid #f59e0b; }
+    .b-bad { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hdr">
+      <div class="hdr-title">
+        <div class="shield">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V7l-9-5z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>MI Security &amp; Malware Scanner</h1>
+          <div class="sub">Local SHA-256 File Check • 70+ Cloud Antivirus Engines • Live URL Inspection • Windows Defender CMD</div>
+        </div>
+      </div>
+      <span class="pill" id="engine-pill">Checking scanner engine...</span>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="files">1. Scan PC Files / Folder</button>
+      <button class="tab-btn" data-tab="url">2. Scan Website / URL</button>
+      <button class="tab-btn" data-tab="defender">3. Full PC Scan (Windows CMD)</button>
+    </div>
+
+    <div class="card">
+      <div class="pane active" id="pane-files">
+        <div class="dropzone" id="dropzone">
+          <h2>Select Files or a Folder from Your PC to Scan</h2>
+          <p>Files are hashed locally inside your browser (SHA-256) and checked for suspicious extensions/scripts.<br/>
+          Only the anonymous hash is sent to VirusTotal (70+ AV engines)—your files never leave your computer.</p>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="pick-files-btn">Choose File(s)</button>
+            <button type="button" class="btn blue" id="pick-folder-btn">Scan a Folder (e.g. Downloads)</button>
+          </div>
+          <input type="file" id="file-input" multiple hidden />
+          <input type="file" id="folder-input" webkitdirectory directory multiple hidden />
+        </div>
+        <div class="results-list" id="file-results"></div>
+      </div>
+
+      <div class="pane" id="pane-url">
+        <p style="font-size:0.80rem;color:#cbd5e1;margin-bottom:10px;">
+          Check any website for HTTPS, security headers, injected/obfuscated scripts, and 70+ VirusTotal URL engines.
+        </p>
+        <div class="url-row">
+          <input type="text" id="url-input" class="url-input" value="https://ae-aee-overdue.vercel.app" placeholder="https://example.com" />
+          <button type="button" class="btn primary" id="run-url-btn">Run Live URL Scan</button>
+        </div>
+        <div class="results-list" id="url-results"></div>
+      </div>
+
+      <div class="pane" id="pane-defender">
+        <div class="note-box">
+          <strong>Browser Security Rule:</strong> Web browsers block all websites from running <code>cmd.exe</code> or reading your full C: drive directly.
+          To run a full OS-level scan on your Windows PC safely (with zero downloads), copy Microsoft Windows Defender's official built-in command below:
+        </div>
+        <div style="font-size:0.80rem;font-weight:700;color:#fff;">Quick Scan (Recommended — 2 to 5 mins):</div>
+        <div class="cmd-box" id="cmd-quick">"%ProgramFiles%\Windows Defender\MpCmdRun.exe" -SignatureUpdate &amp;&amp; "%ProgramFiles%\Windows Defender\MpCmdRun.exe" -Scan -ScanType 1</div>
+        <div class="btn-row" style="justify-content:flex-start;margin-bottom:14px;">
+          <button type="button" class="btn primary" data-copy="cmd-quick">Copy Quick Scan CMD</button>
+        </div>
+        <div style="font-size:0.80rem;font-weight:700;color:#fff;">Full PC Deep Scan (Checks every drive &amp; folder):</div>
+        <div class="cmd-box" id="cmd-full">"%ProgramFiles%\Windows Defender\MpCmdRun.exe" -Scan -ScanType 2</div>
+        <div class="btn-row" style="justify-content:flex-start;margin-bottom:12px;">
+          <button type="button" class="btn blue" data-copy="cmd-full">Copy Full Scan CMD</button>
+        </div>
+        <div style="font-size:0.77rem;color:#94a3b8;line-height:1.55;">
+          <b>How to run:</b> Press <b>Win + R</b> &rarr; type <code>cmd</code> &rarr; press <b>Enter</b> &rarr; right-click to paste &rarr; press <b>Enter</b>.
+        </div>
+      </div>
+    </div>
+
+    <div class="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <i style="background:#ef4444"></i>
+          <i style="background:#f59e0b"></i>
+          <i style="background:#10b981"></i>
+          <span style="margin-left:8px;">C:\MI-SCANNER&gt; live-console</span>
+        </div>
+        <button type="button" class="btn" id="clear-log-btn" style="padding:3px 9px;font-size:0.70rem;">Clear</button>
+      </div>
+      <div id="terminal-log"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const logEl = document.getElementById("terminal-log");
+    const enginePill = document.getElementById("engine-pill");
+    const fileResults = document.getElementById("file-results");
+    const urlResults = document.getElementById("url-results");
+    const RISKY_EXT = /\.(exe|msi|bat|cmd|vbs|vbe|js|jse|wsf|scr|pif|ps1|hta|com|dll|docm|xlsm|pptm)$/i;
+    const DOUBLE_EXT = /\.(pdf|docx?|xlsx?|jpg|png|txt)\.(exe|scr|bat|cmd|js|vbs|ps1|hta)$/i;
+
+    function ts() {
+      return new Date().toLocaleTimeString("en-IN", { hour12: false });
+    }
+    function log(text, cls = "") {
+      const div = document.createElement("div");
+      if (cls) div.className = cls;
+      div.textContent = `[${ts()}] ${text}`;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    log("MI Security Scanner Console initialized.", "l-cmd");
+    fetch("/api/scan").then((r) => r.json()).then((d) => {
+      if (d && d.vtConfigured) {
+        enginePill.textContent = "Cloud Engine Active (70+ AV via VirusTotal)";
+        log("Backend online: VirusTotal 70+ AV engine API connected.", "l-ok");
+      } else {
+        enginePill.textContent = "Local + Live Header Engine Active";
+        log("Backend online (Local SHA-256 + Heuristics + Live URL checks). Add VT_API_KEY in Vercel for 70+ AV lookup.", "l-warn");
+      }
+    }).catch(() => {
+      enginePill.textContent = "Local Browser Engine Only";
+      log("Running in local-only mode (/api/scan unreachable).", "l-warn");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("pane-" + btn.dataset.tab)?.classList.add("active");
+      });
+    });
+
+    document.getElementById("clear-log-btn").onclick = () => { logEl.innerHTML = ""; };
+
+    async function sha256File(file) {
+      const buf = await file.arrayBuffer();
+      const digest = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function heuristicCheck(file) {
+      const warnings = [];
+      if (DOUBLE_EXT.test(file.name)) warnings.push("Deceptive double extension (high malware risk)");
+      else if (RISKY_EXT.test(file.name)) warnings.push("Executable / macro-enabled file type");
+      if (file.size === 0) warnings.push("Empty 0-byte file");
+      return warnings;
+    }
+
+    async function scanFiles(fileList) {
+      const files = Array.from(fileList || []).slice(0, 25);
+      if (!files.length) return;
+      fileResults.innerHTML = "";
+      log(`> scan-files --count=${files.length}`, "l-cmd");
+      if (fileList.length > 25) {
+        log(`Folder has ${fileList.length} files; scanning first 25 files locally to keep browser responsive.`, "l-warn");
+      }
+      let vtQuotaUsed = 0;
+      for (const file of files) {
+        const warns = heuristicCheck(file);
+        log(`Hashing ${file.name} (${(file.size / 1024).toFixed(1)} KB)...`, "l-dim");
+        let hash = "";
+        try {
+          if (file.size > 100 * 1024 * 1024) {
+            log(`Skipped ${file.name} (>100 MB browser hash limit).`, "l-warn");
+            continue;
+          }
+          hash = await sha256File(file);
+          log(`SHA-256: ${hash}`, "l-dim");
+        } catch (e) {
+          log(`Could not read ${file.name}: ${e.message}`, "l-bad");
+          continue;
+        }
+
+        let badgeClass = warns.length ? "b-warn" : "b-clean";
+        let badgeText = warns.length ? "CAUTION" : "CLEAN (LOCAL)";
+        let detailText = warns.length ? warns.join(" • ") : "No risky extension/heuristic flags";
+
+        // Query VirusTotal automatically for up to 4 files per scan (respects free tier 4 req/min)
+        if (vtQuotaUsed < 4) {
+          vtQuotaUsed++;
+          try {
+            const resp = await fetch("/api/scan", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ mode: "hash", sha256: hash, filename: file.name })
+            });
+            const data = await resp.json();
+            const vt = data && data.virustotal;
+            if (vt && vt.configured && vt.found) {
+              if (vt.malicious > 0) {
+                badgeClass = "b-bad";
+                badgeText = `THREAT (${vt.malicious}/${vt.totalEngines} AV)`;
+                detailText = "Flagged by: " + (vt.flaggedBy || []).map((x) => `${x.engine}: ${x.result}`).join(", ");
+                log(`ALERT ${file.name}: ${vt.malicious}/${vt.totalEngines} engines detected malware!`, "l-bad");
+              } else if (vt.suspicious > 0) {
+                badgeClass = "b-warn";
+                badgeText = `SUSPICIOUS (${vt.suspicious}/${vt.totalEngines})`;
+                log(`WARNING ${file.name}: ${vt.suspicious} suspicious flags.`, "l-warn");
+              } else {
+                badgeClass = warns.length ? "b-warn" : "b-clean";
+                badgeText = `CLEAN (0/${vt.totalEngines} AV)`;
+                detailText = warns.length ? warns.join(" • ") : `Verified clean across ${vt.totalEngines} antivirus engines`;
+                log(`OK ${file.name}: 0/${vt.totalEngines} detections on VirusTotal.`, "l-ok");
+              }
+            } else if (vt && vt.configured && vt.found === false) {
+              log(`INFO ${file.name}: Unknown hash on VirusTotal (not a known malware sample).`, "l-ok");
+              if (!warns.length) detailText = "Not listed in known malware hash database";
+            } else if (vt && vt.rateLimited) {
+              log(vt.message, "l-warn");
+            }
+          } catch (_) {}
+        }
+
+        const item = document.createElement("div");
+        item.className = "res-item";
+        item.innerHTML = `<div><div style="font-weight:700;color:#fff;">${file.name.replace(/</g,"&lt;")}</div><div style="color:#94a3b8;font-size:0.72rem;margin-top:2px;">${detailText.replace(/</g,"&lt;")} • <code>${hash.slice(0,16)}…</code></div></div><span class="badge ${badgeClass}">${badgeText}</span>`;
+        fileResults.appendChild(item);
+      }
+      log("File scan complete.", "l-ok");
+    }
+
+    const fileInput = document.getElementById("file-input");
+    const folderInput = document.getElementById("folder-input");
+    const dropzone = document.getElementById("dropzone");
+    document.getElementById("pick-files-btn").onclick = (e) => { e.stopPropagation(); fileInput.value = ""; fileInput.click(); };
+    document.getElementById("pick-folder-btn").onclick = (e) => { e.stopPropagation(); folderInput.value = ""; folderInput.click(); };
+    fileInput.onchange = () => scanFiles(fileInput.files);
+    folderInput.onchange = () => scanFiles(folderInput.files);
+    dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add("drag"); };
+    dropzone.ondragleave = () => dropzone.classList.remove("drag");
+    dropzone.ondrop = (e) => { e.preventDefault(); dropzone.classList.remove("drag"); scanFiles(e.dataTransfer.files); };
+
+    document.getElementById("run-url-btn").onclick = async () => {
+      const btn = document.getElementById("run-url-btn");
+      const urlVal = document.getElementById("url-input").value.trim();
+      if (!urlVal) return;
+      btn.disabled = true;
+      btn.textContent = "Scanning...";
+      urlResults.innerHTML = "";
+      log(`> scan-url "${urlVal}"`, "l-cmd");
+      try {
+        const resp = await fetch("/api/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "url", url: urlVal })
+        });
+        const d = await resp.json();
+        if (!resp.ok) throw new Error(d.error || `HTTP ${resp.status}`);
+        log(`HTTPS: ${d.https ? "YES" : "NO"} | HTTP Status: ${d.httpStatus || "N/A"}`, d.https ? "l-ok" : "l-warn");
+        const findings = (d.htmlAnalysis && d.htmlAnalysis.findings) || [];
+        if (findings.length) {
+          findings.forEach((f) => log(`[${f.severity.toUpperCase()}] ${f.detail}`, f.severity === "high" ? "l-bad" : "l-warn"));
+        } else {
+          log("HTML/Script Inspection: No obfuscated malware or hidden iframe patterns found.", "l-ok");
+        }
+        const vt = d.virustotal || {};
+        let vtLine = vt.message || "VirusTotal not configured";
+        if (vt.configured && vt.found) {
+          vtLine = `VirusTotal: ${vt.malicious} malicious / ${vt.suspicious} suspicious across ${vt.totalEngines} engines`;
+          log(vtLine, vt.malicious > 0 ? "l-bad" : "l-ok");
+        } else {
+          log(vtLine, "l-dim");
+        }
+        const bCls = d.verdict === "THREAT" ? "b-bad" : (d.verdict === "CAUTION" ? "b-warn" : "b-clean");
+        urlResults.innerHTML = `<div class="res-item"><div><div style="font-weight:700;color:#fff;">${d.url.replace(/</g,"&lt;")}</div><div style="color:#94a3b8;font-size:0.72rem;margin-top:2px;">${vtLine.replace(/</g,"&lt;")} • External Script Domains: ${(d.htmlAnalysis?.externalScriptDomains || []).length}</div></div><span class="badge ${bCls}">${d.verdict}</span></div>`;
+      } catch (err) {
+        log(`ERROR: ${err.message}`, "l-bad");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Live URL Scan";
+      }
+    };
+
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const txt = document.getElementById(btn.dataset.copy)?.textContent || "";
+        try {
+          await navigator.clipboard.writeText(txt);
+          const orig = btn.textContent;
+          btn.textContent = "Copied! Paste in CMD";
+          log(`Copied Windows Defender command to clipboard.`, "l-ok");
+          setTimeout(() => { btn.textContent = orig; }, 2000);
+        } catch (_) {
+          log("Copy failed — select the command text manually and press Ctrl+C.", "l-warn");
+        }
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

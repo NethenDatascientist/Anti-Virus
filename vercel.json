@@ -1,0 +1,10 @@
+{
+  "regions": [
+    "sin1"
+  ],
+  "functions": {
+    "api/scan.js": {
+      "maxDuration": 30
+    }
+  }
+}
